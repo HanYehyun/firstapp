@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>今日の一口：ルルの中央キッチン</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gamja+Flower&family=Zen+Maru+Gothic:wght@400;700&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #14b8a6;
+            --secondary: #99f6e4;
+            --accent: #ffedd5;
+            --font-main: 'Zen Maru Gothic', 'Gamja Flower', 'Kosugi Maru', 'Hiragino Sans', 'Meiryo', sans-serif;
+            --bg-gradient: linear-gradient(-45deg, #e6fffa, #f0fdfa, #fffbeb, #f0f9ff);
+        }
+
+        body {
+            font-family: var(--font-main);
+            background: var(--bg-gradient);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            overflow: hidden;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .game-container {
+            width: 95%;
+            max-width: 800px;
+            height: 600px;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(15px);
+            border: 12px solid white;
+            border-radius: 60px;
+            position: relative;
+            box-shadow: 0 40px 80px rgba(13, 148, 136, 0.12);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 타이틀 화면 */
+        #title-screen {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, #2dd4bf 0%, #0ea5e9 100%);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .svg-logo {
+            width: 500px;
+            height: 120px;
+            filter: drop-shadow(0 8px 0px rgba(13, 148, 136, 0.4));
+            animation: titleBounce 2.5s ease-in-out infinite;
+        }
+
+        @keyframes titleBounce {
+            0%, 100% { transform: translateY(0) rotate(-1deg); }
+            50% { transform: translateY(-15px) rotate(1deg); }
+        }
+
+        .lang-select {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 40px;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 6px;
+            border-radius: 40px;
+        }
+
+        .lang-btn {
+            background: transparent;
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .lang-btn.active {
+            background: white;
+            color: #0d9488;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .start-btn {
+            background: white;
+            color: #0d9488;
+            padding: 20px 70px;
+            border-radius: 100px;
+            font-size: 1.8rem;
+            font-weight: 900;
+            box-shadow: 0 12px 0px #99f6e4;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* 캐릭터 */
+        .chef-character {
+            position: absolute;
+            bottom: 150px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 280px;
+            transition: all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 10;
+        }
+        .chef-character.result-pos {
+            left: 82%;
+            bottom: 30px;
+            width: 200px;
+            z-index: 50; 
+        }
+
+        .dialogue-box {
+            position: absolute;
+            bottom: 35px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            height: 140px;
+            background: white;
+            border: 6px solid #f0fdfa;
+            border-radius: 40px;
+            padding: 20px 45px;
+            z-index: 20;
+            box-shadow: 0 20px 40px rgba(13, 148, 136, 0.06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .option-container {
+            position: absolute;
+            top: 40%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            max-width: 520px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            z-index: 30;
+            padding: 0 20px;
+        }
+
+        .option-btn {
+            width: 100%;
+            background: white;
+            border: 3px solid #f0fdfa;
+            border-radius: 35px;
+            padding: 18px 30px;
+            font-size: 1.4rem;
+            color: #0f766e;
+            transition: all 0.3s;
+            text-align: center;
+            font-weight: 800;
+            box-shadow: 0 8px 0px #f0fdfa;
+            cursor: pointer;
+        }
+
+        .option-btn:hover {
+            background: #ccfbf1;
+            transform: translateY(-4px);
+            box-shadow: 0 12px 0px #2dd4bf;
+            color: #134e4a;
+        }
+
+        /* 결과창 */
+        .food-result {
+            position: absolute;
+            top: 45%;
+            left: 40%;
+            transform: translate(-50%, -50%);
+            z-index: 40; 
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+
+        .result-card {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 50px;
+            box-shadow: 0 30px 60px rgba(13, 148, 136, 0.15);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 440px;
+            position: relative;
+        }
+
+        .floating { animation: floating 3s ease-in-out infinite; }
+        @keyframes floating {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+        
+        .fade-in-center { animation: fadeInCenter 0.8s cubic-bezier(0.23, 1, 0.32, 1) forwards; }
+        @keyframes fadeInCenter {
+            from { opacity: 0; transform: translate(-50%, -35%); }
+            to { opacity: 1; transform: translate(-50%, -50%); }
+        }
+
+        .arm { transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); transform-origin: center; }
+        .waiting .arm-left { transform: rotate(-15deg); }
+        .waiting .arm-right { transform: rotate(15deg); }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <!-- 타이틀 화면 -->
+    <div id="title-screen">
+        <div class="mb-2 text-6xl">✨</div>
+        <svg class="svg-logo" viewBox="0 0 400 100">
+            <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="white" font-weight="900" font-size="60" id="svg-title-text">今日の一口</text>
+        </svg>
+        <p class="text-white text-xl mb-10 opacity-90 font-bold text-center px-4 leading-relaxed" id="ui-subtitle">あなたの心にぴったりの<br>料理をお出しします</p>
+        <div class="lang-select">
+            <button class="lang-btn active" id="btn-ja" onclick="setLang('ja', this)">日本語</button>
+            <button class="lang-btn" id="btn-ko" onclick="setLang('ko', this)">한국어</button>
+            <button class="lang-btn" id="btn-en" onclick="setLang('en', this)">English</button>
+            <button class="lang-btn" id="btn-zh" onclick="setLang('zh', this)">中文</button>
+        </div>
+        <button class="start-btn" onclick="startGame()" id="ui-start-btn">キッチンに入る</button>
+    </div>
+
+    <!-- 캐릭터 -->
+    <div id="chef" class="chef-character hidden">
+        <div class="floating">
+            <svg viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg">
+                <path class="arm arm-left" d="M45 180 Q15 180 20 150" stroke="#99f6e4" stroke-width="14" fill="none" stroke-linecap="round"/>
+                <path class="arm arm-right" d="M155 180 Q185 180 180 150" stroke="#99f6e4" stroke-width="14" fill="none" stroke-linecap="round"/>
+                <path d="M50 55 Q50 10 100 10 Q150 10 150 55 L150 85 L50 85 Z" fill="#ffffff" stroke="#99f6e4" stroke-width="4"/>
+                <circle cx="100" cy="120" r="60" fill="#fffef0" stroke="#99f6e4" stroke-width="4"/>
+                <circle cx="75" cy="120" r="8" fill="#134e4a"/>
+                <circle cx="125" cy="120" r="8" fill="#134e4a"/>
+                <path id="mouth" d="M90 145 Q100 155 110 145" stroke="#134e4a" stroke-width="3" fill="none" stroke-linecap="round"/>
+                <path d="M40 180 Q100 165 160 180 L170 230 L30 230 Z" fill="#ffffff" stroke="#99f6e4" stroke-width="4"/>
+            </svg>
+        </div>
+    </div>
+
+    <!-- 선택창 -->
+    <div id="options" class="option-container hidden"></div>
+
+    <!-- 결과창 -->
+    <div id="result" class="food-result hidden">
+        <div class="result-card">
+            <div class="text-teal-600 text-xs font-black tracking-widest uppercase mb-4 bg-teal-50 px-4 py-1 rounded-full" id="ui-result-tag">MENU FOR YOUR HEART</div>
+            <div class="text-8xl mb-6 drop-shadow-2xl" id="food-emoji">🍱</div>
+            <div class="text-4xl font-black text-teal-800 mb-3" id="food-name">料理名</div>
+            <div class="text-gray-500 text-lg leading-relaxed mb-6 text-center px-4 font-bold" id="food-desc">説明</div>
+            <div class="flex flex-col gap-3 w-full">
+                <button onclick="searchMap()" class="bg-orange-400 text-white px-8 py-4 rounded-full font-black text-xl hover:bg-orange-500 transform hover:-translate-y-1 transition-all shadow-lg active:translate-y-0" id="ui-map-btn">📍 周辺のお店を探す</button>
+                <button onclick="resetGame()" class="bg-teal-500 text-white px-8 py-4 rounded-full font-black text-xl hover:bg-teal-600 transform hover:-translate-y-1 transition-all shadow-lg active:translate-y-0" id="ui-reset-btn">もう一度選ぶ</button>
+                <button onclick="goToHome()" class="text-gray-400 hover:text-gray-600 px-8 py-2 rounded-full font-bold text-sm transition-all" id="ui-home-btn">🏠 タイトルへ戻る</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 대화창 -->
+    <div id="dialogueBox" class="dialogue-box hidden">
+        <div class="absolute top-[-25px] left-[40px] bg-[#14b8a6] color-white px-8 py-2 rounded-full text-white font-black" id="ui-chef-name">ココロ料理士 ルル</div>
+        <div id="dialogueText" class="text-gray-800 font-black text-xl text-center leading-snug"></div>
+    </div>
+</div>
+
+<script>
+    // 기본 언어 일본어로 설정
+    let currentLang = 'ja';
+    const translations = {
+        ja: {
+            title: "今日の一口",
+            subtitle: "あなたの心にぴったりの<br>料理をお出しします",
+            start: "キッチンに入る",
+            chefName: "ココロ料理士 ルル",
+            welcome: "ヘヘッ、いらっしゃいませ！今日はあなたの心専属のシェフになりますね。",
+            step0Text: "今日のあなたの心は何色でしたか？心の声をルルに聞かせてください。",
+            step1Text: "心を読み取りました！では、どんな食感がいいですか？",
+            resultTag: "MENU FOR YOUR HEART",
+            mapBtn: "📍 周辺のお店を探す",
+            resetBtn: "もう一度選ぶ",
+            homeBtn: "🏠 タイトルへ戻る",
+            moods: ["✨ キラキラ！元気いっぱい", "🎈 ふわふわ… 平穏な午後", "🌫️ どよ〜ん… 癒やしが必要", "🌋 メラメラ！イライラMAX"],
+            types: ["カリカリッ！軽快な食感", "ふわっふわ〜 優しい食感", "ツルツルッ！弾む麺料理"]
+        },
+        ko: {
+            title: "오늘의 한 입",
+            subtitle: "당신의 마음에 딱 어울리는<br>요리를 차려드릴게요",
+            start: "주방 들어가기",
+            chefName: "마음 요리사 루루",
+            welcome: "헤헤, 어서 오세요! 오늘은 당신의 마음속 요리사가 되어 드릴게요.",
+            step0Text: "오늘 당신의 하루는 어떤 색이었나요? 마음의 목소리를 루루에게 들려주세요.",
+            step1Text: "마음을 잘 읽었어요! 그럼 이 마음을 채워줄 식감은 어떤 게 좋을까요?",
+            resultTag: "당신을 위한 정성 어린 한 끼",
+            mapBtn: "📍 주변 맛집 찾기",
+            resetBtn: "다시 고르기",
+            homeBtn: "🏠 타이틀로 돌아가기",
+            moods: ["✨ 반짝반짝! 즐겁고 활기차요", "🎈 둥둥... 평화롭고 나른한 오후", "🌫️ 왠지 모르게 지치고 위로가 필요해", "🌋 불꽃 팍팍! 답답함이 가득해요"],
+            types: ["와작와작! 경쾌한 맛", "보들보들~ 포근한 맛", "탱글후루룩! 신나는 면 요리"]
+        },
+        en: {
+            title: "Today's Bite",
+            subtitle: "I'll serve the perfect dish<br>for your heart's mood.",
+            start: "Enter Kitchen",
+            chefName: "Heart Chef Lulu",
+            welcome: "Hehe, welcome! I'll be your personal heart chef today.",
+            step0Text: "What color was your day today? Tell Lulu your heart's story.",
+            step1Text: "I've read your heart! Now, what kind of texture would you like?",
+            resultTag: "A SPECIAL DISH FOR YOU",
+            mapBtn: "📍 Find Nearby Places",
+            resetBtn: "Pick Again",
+            homeBtn: "🏠 Back to Title",
+            moods: ["✨ Energetic & Vibrant", "🎈 Peaceful & Chill", "🌫️ Tired & Need Comfort", "🌋 Frustrated & Stressed"],
+            types: ["Crunchy & Exciting", "Soft & Comforting", "Noodle & Bouncy"]
+        },
+        zh: {
+            title: "今日一口",
+            subtitle: "我会为您呈上<br>最贴合心意的料理",
+            start: "进入厨房",
+            chefName: "心灵厨师 露露",
+            welcome: "嘿嘿，欢迎光临！今天我将成为您的专属心灵厨师。",
+            step0Text: "您今天的心情是什么颜色的？请告诉露露您的心声吧。",
+            step1Text: "读懂您的心了！那么，您想要什么样的口感呢？",
+            resultTag: "为您准备的心灵料理",
+            mapBtn: "📍 查找周边餐厅",
+            resetBtn: "重新选择",
+            homeBtn: "🏠 返回首页",
+            moods: ["✨ 闪闪发光！充满活力", "🎈 飘飘欲仙… 平静的下午", "🌫️ 灰心丧气… 需要安慰", "🌋 火力全开！非常郁闷"],
+            types: ["嘎吱嘎吱！清脆的口感", "软软绵绵~ 温柔的口感", "筋道爽滑！欢快的面食"]
+        }
+    };
+
+    const menuData = {
+        'energetic-crunchy': { ko: ['돈카츠', '🍱', '바삭한 소리가 즐거움을 두 배로!'], ja: ['とんかつ', '🍱', 'サクサク音が元気を2倍にしてくれます！'], en: ['Tonkatsu', '🍱', 'Crunchy sounds double the joy!'], zh: ['炸猪排', '🍱', '咔嚓的声音让快乐翻倍！'] },
+        'energetic-soft': { ko: ['스테이크 덮밥', '🥩', '충만한 에너지를 더 단단하게!'], ja: ['ステーキ丼', '🥩', 'あふれるエネルギーをさらに強力に！'], en: ['Steak Bowl', '🥩', 'Strong energy for your vibrant day!'], zh: ['牛排饭', '🥩', '让充沛의 活力更加坚实！'] },
+        'energetic-noodle': { ko: ['냉모밀', '🍜', '탄력 있는 면발이 당신의 활기 같아요.'], ja: ['冷やしそば', '🍜', '弾む麺があなたの活気とそっくりです。'], en: ['Cold Soba', '🍜', 'Bouncy noodles match your energy.'], zh: ['荞麦冷面', '🍜', '弹牙的面条正像您的活力。'] },
+        'chill-crunchy': { ko: ['크로와상 샌드위치', '🥪', '여유로운 시간엔 가벼운 바스락거림.'], ja: ['クロワッサン', '🥪', '余裕のある時間에는 軽いサクサク感を。'], en: ['Croissant Sand', '🥪', 'Light crunch for your peaceful time.'], zh: ['牛角包三明治', '🥪', '闲暇时光里的轻盈松脆。'] },
+        'chill-soft': { ko: ['연어 초밥', '🍣', '담백하고 부드러운 맛으로 휴식을.'], ja: ['サーモン寿司', '🍣', '淡白で柔らかな味が休息を守ります。'], en: ['Salmon Sushi', '🍣', 'Clean and soft taste for relaxation.'], zh: ['三文鱼寿司', '🍣', '淡雅柔和的味道守护您的休憩。'] },
+        'chill-noodle': { ko: ['바질 파스타', '🍝', '고소한 향기가 당신의 감성 오후에.'], ja: ['バジルパスタ', '🍝', '香ばしい香りが感性的な午後に。'], en: ['Basil Pasta', '🍝', 'Fragrant scent for your moody afternoon.'], zh: ['罗勒意面', '🍝', '馥郁香气陪伴感性的午后。'] },
+        'tired-crunchy': { ko: ['치킨 가라아게', '🍗', '바삭한 튀김옷이 당신을 위로해줄게요.'], ja: ['唐揚げ', '🍗', 'サクサクの衣があなたを癒やします。'], en: ['Fried Chicken', '🍗', 'Crispy chicken to comfort your soul.'], zh: ['炸鸡块', '🍗', '脆脆的外壳会治愈您的疲惫。'] },
+        'tired-soft': { ko: ['오므라이스', '🍳', '폭신한 달걀이 피곤함을 덮어줄 거예요.'], ja: ['オムライス', '🍳', 'ふわふわ卵が疲れを包み込みます。'], en: ['Omurice', '🍳', 'Fluffy eggs to cover your tiredness.'], zh: ['蛋包饭', '🍳', '松软的蛋皮会包容您的倦意。'] },
+        'tired-noodle': { ko: ['우동', '🍥', '따끈한 국물로 마음을 따뜻하게.'], ja: ['うどん', '🍥', '温かいスープで心をポカポカに。'], en: ['Udon', '🍥', 'Warm soup to heat up your heart.'], zh: ['乌冬面', '🍥', '用热气腾腾的汤头温暖心房。'] },
+        'angry-crunchy': { ko: ['매운 치킨버거', '🍔', '매콤한 자극으로 답답함을 날려요!'], ja: ['チキンバーガー', '🍔', '辛い刺激でモヤモヤを飛ばしましょう！'], en: ['Spicy Burger', '🍔', 'Blast away stress with spicy crunch!'], zh: ['辣鸡汉堡', '🍔', '用香辣刺激赶走郁闷！'] },
+        'angry-soft': { ko: ['마라탕', '🌶️', '얼큰한 맛으로 스트레스 싹 해소!'], ja: ['麻辣湯', '🌶️', '熱い味でストレスをスッキリ解消！'], en: ['Mala-tang', '🌶️', 'Flush out stress with hot spice!'], zh: ['麻辣烫', '🌶️', '用麻辣滋味让压力消失殆尽！'] },
+        'angry-noodle': { ko: ['짬뽕', '🔥', '강렬한 국물로 기분 전환해보세요!'], ja: ['ちゃんぽん', '🔥', '強烈なスープで気分転換！'], en: ['Jjamppong', '🔥', 'Refresh your mood with fiery soup!'], zh: ['炒码面', '🔥', '用浓烈汤头转换心情吧！'] }
+    };
+
+    function setLang(lang, btn) {
+        currentLang = lang;
+        document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const t = translations[lang];
+        document.getElementById('svg-title-text').textContent = t.title;
+        document.getElementById('ui-subtitle').innerHTML = t.subtitle;
+        document.getElementById('ui-start-btn').innerText = t.start;
+        document.getElementById('ui-chef-name').innerText = t.chefName;
+        document.getElementById('ui-result-tag').innerText = t.resultTag;
+        document.getElementById('ui-map-btn').innerText = t.mapBtn;
+        document.getElementById('ui-reset-btn').innerText = t.resetBtn;
+        document.getElementById('ui-home-btn').innerText = t.homeBtn;
+    }
+
+    const titleScreen = document.getElementById('title-screen');
+    const dialogueText = document.getElementById('dialogueText');
+    const optionsContainer = document.getElementById('options');
+    const dialogueBox = document.getElementById('dialogueBox');
+    const chef = document.getElementById('chef');
+    const result = document.getElementById('result');
+
+    let step = 0, isTyping = false, userMood = '', userType = '', currentFoodName = '';
+
+    function startGame() {
+        titleScreen.style.transform = 'translateY(-100%) scale(0.9)';
+        titleScreen.style.opacity = '0';
+        setTimeout(() => {
+            titleScreen.style.display = 'none';
+            chef.classList.remove('hidden');
+            chef.classList.add('waiting');
+            dialogueBox.classList.remove('hidden');
+            initGame();
+        }, 800);
+    }
+
+    function goToHome() {
+        step = 0; userMood = ''; userType = '';
+        result.classList.add('hidden');
+        chef.classList.add('hidden');
+        chef.classList.remove('result-pos', 'waiting');
+        dialogueBox.classList.add('hidden');
+        optionsContainer.classList.add('hidden');
+        titleScreen.style.display = 'flex';
+        setTimeout(() => {
+            titleScreen.style.transform = 'translateY(0) scale(1)';
+            titleScreen.style.opacity = '1';
+        }, 10);
+    }
+
+    function showDialogue(text) {
+        if (isTyping) return;
+        isTyping = true;
+        dialogueText.innerText = '';
+        let i = 0;
+        const interval = setInterval(() => {
+            dialogueText.innerText += text[i];
+            i++;
+            if (i >= text.length) {
+                clearInterval(interval);
+                isTyping = false;
+                if (step < 2) {
+                    setTimeout(() => {
+                        optionsContainer.classList.remove('hidden');
+                        optionsContainer.classList.add('fade-in-center');
+                    }, 300);
+                }
+            }
+        }, 40);
+    }
+
+    function handleOptionClick(idx) {
+        optionsContainer.classList.add('hidden');
+        const moodKeys = ['energetic', 'chill', 'tired', 'angry'];
+        const typeKeys = ['crunchy', 'soft', 'noodle'];
+
+        if (step === 0) {
+            userMood = moodKeys[idx];
+            step = 1;
+            showDialogue(translations[currentLang].step1Text);
+            updateOptions(translations[currentLang].types);
+        } else if (step === 1) {
+            userType = typeKeys[idx];
+            showResult();
+        }
+    }
+
+    function updateOptions(options) {
+        optionsContainer.innerHTML = '';
+        options.forEach((txt, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = txt;
+            btn.onclick = () => handleOptionClick(idx);
+            optionsContainer.appendChild(btn);
+        });
+    }
+
+    function showResult() {
+        const key = `${userMood}-${userType}`;
+        const menu = menuData[key][currentLang];
+        currentFoodName = menu[0];
+        dialogueBox.classList.add('hidden');
+        chef.classList.remove('waiting');
+        chef.classList.add('result-pos');
+        document.getElementById('food-emoji').innerText = menuData[key][currentLang][1];
+        document.getElementById('food-name').innerText = menu[0];
+        document.getElementById('food-desc').innerText = menu[2];
+        result.classList.remove('hidden');
+        result.classList.add('fade-in-center');
+    }
+
+    function searchMap() {
+        const query = encodeURIComponent(currentFoodName + (currentLang === 'ja' ? ' 人気店' : ' 맛집'));
+        window.open(`https://www.google.com/maps/search/${query}`, '_blank');
+    }
+
+    function resetGame() {
+        step = 0;
+        result.classList.add('hidden');
+        dialogueBox.classList.remove('hidden');
+        chef.classList.remove('result-pos');
+        chef.classList.add('waiting');
+        initGame();
+    }
+
+    function initGame() {
+        showDialogue(translations[currentLang].welcome);
+        setTimeout(() => {
+            if (step === 0) {
+                showDialogue(translations[currentLang].step0Text);
+                updateOptions(translations[currentLang].moods);
+            }
+        }, 2200);
+    }
+
+    // 초기 실행 시 일본어 상태 동기화
+    window.onload = () => {
+        setLang('ja', document.getElementById('btn-ja'));
+    }
+</script>
+</body>
+</html>
